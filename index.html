@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livro Caixa — Controle Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1EFE4;
+    --paper-2:#E8E4D4;
+    --ink:#182B22;
+    --ink-soft:#4A574E;
+    --line:#CFC9B4;
+    --card:#FCFBF6;
+    --green:#1F7A4D;
+    --green-deep:#123F28;
+    --red:#B23A3A;
+    --gold:#A9791B;
+    --shadow: 0 1px 0 rgba(24,43,34,0.06);
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper) 0%, var(--paper) 100%),
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(24,43,34,0.035) 28px);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .display{ font-family:'Fraunces', serif; }
+
+  /* ---------- HEADER / TAPE ---------- */
+  header.app-header{
+    background:var(--green-deep);
+    color:var(--paper);
+    padding:22px 28px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.app-header::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-1px; height:10px;
+    background:
+      linear-gradient(135deg, var(--paper) 25%, transparent 25.5%) 0 0,
+      linear-gradient(-135deg, var(--paper) 25%, transparent 25.5%) 0 0;
+    background-size: 16px 16px;
+  }
+  .header-row{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;
+    max-width:1180px; margin:0 auto;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:38px; height:38px; border:2px solid var(--paper); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif;
+    font-weight:600; font-size:18px; flex-shrink:0;
+  }
+  .brand h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:26px; margin:0; letter-spacing:0.2px;
+  }
+  .brand p{ margin:2px 0 0; font-size:12.5px; color:#B9C9BE; letter-spacing:0.4px; text-transform:uppercase; }
+
+  .tape{
+    background:#0C2417;
+    border:1px dashed #3E5C4A;
+    border-radius:6px;
+    padding:10px 18px;
+    min-width:250px;
+    text-align:right;
+  }
+  .tape .tape-label{ font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#9FB6A6; }
+  .tape .tape-value{ font-family:'IBM Plex Mono', monospace; font-size:26px; font-weight:600; margin-top:2px; }
+  .tape .tape-value.neg{ color:#E39C9C; }
+  .tape .tape-value.pos{ color:#8CE0B0; }
+
+  /* ---------- LAYOUT ---------- */
+  main{
+    max-width:1180px; margin:0 auto; padding:26px 28px 60px;
+  }
+  .grid{
+    display:grid; grid-template-columns: 340px 1fr; gap:22px; align-items:start;
+  }
+  @media (max-width:880px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+  }
+  .card + .card{ margin-top:20px; }
+  .card h2{
+    font-family:'Fraunces', serif; font-size:17px; font-weight:600; margin:0 0 14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .card h2 .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft);
+    background:var(--paper-2); border-radius:20px; padding:2px 8px; letter-spacing:0.5px;
+  }
+
+  /* ---------- FORM ---------- */
+  label{
+    display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:0.6px;
+    color:var(--ink-soft); margin:12px 0 5px;
+  }
+  label:first-of-type{ margin-top:0; }
+  input, select{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px;
+    background:#fff; font-size:14px; font-family:'Inter',sans-serif; color:var(--ink);
+  }
+  input:focus, select:focus{ outline:2px solid var(--green); outline-offset:1px; }
+  .type-toggle{ display:flex; gap:8px; margin-top:4px; }
+  .type-toggle button{
+    flex:1; padding:9px 6px; border-radius:7px; border:1.5px solid var(--line);
+    background:#fff; font-family:'Inter',sans-serif; font-size:13.5px; font-weight:600;
+    cursor:pointer; color:var(--ink-soft); transition:all .12s ease;
+  }
+  .type-toggle button.active[data-type="entrada"]{ background:var(--green); border-color:var(--green); color:#fff; }
+  .type-toggle button.active[data-type="saida"]{ background:var(--red); border-color:var(--red); color:#fff; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:11px 16px; border-radius:7px; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; transition:transform .08s ease, opacity .12s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--ink); color:var(--paper); width:100%; margin-top:16px; }
+  .btn-primary:hover{ opacity:0.88; }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--ink-soft); }
+  .btn-ghost:hover{ background:var(--paper-2); }
+  .btn-small{ padding:6px 10px; font-size:12.5px; border-radius:6px; }
+
+  .form-actions{ display:flex; gap:8px; margin-top:14px; }
+  .form-actions .btn{ flex:1; margin-top:0; }
+
+  /* ---------- SUMMARY CARDS ---------- */
+  .summary-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+  @media (max-width:640px){ .summary-row{ grid-template-columns:1fr; } }
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .stat .stat-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--ink-soft); }
+  .stat .stat-value{ font-family:'IBM Plex Mono', monospace; font-size:22px; font-weight:600; margin-top:4px; }
+  .stat.in .stat-value{ color:var(--green); }
+  .stat.out .stat-value{ color:var(--red); }
+  .stat.balance .stat-value{ color:var(--ink); }
+
+  /* ---------- FILTERS ---------- */
+  .filters{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px;
+  }
+  .filters .f-item{ min-width:130px; flex:1; }
+  .filters label{ margin-top:0; }
+  .filters input[type="search"]{ min-width:180px; }
+
+  /* ---------- TABLE ---------- */
+  table{ width:100%; border-collapse:collapse; }
+  thead th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.6px;
+    color:var(--ink-soft); border-bottom:1.5px solid var(--ink); padding:8px 8px;
+  }
+  tbody td{ padding:10px 8px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:middle; }
+  tbody tr:hover{ background:rgba(31,122,77,0.05); }
+  td.val{ font-family:'IBM Plex Mono', monospace; font-weight:600; text-align:right; white-space:nowrap; }
+  td.val.in{ color:var(--green); }
+  td.val.out{ color:var(--red); }
+  td.date{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--ink-soft); white-space:nowrap; }
+  .tag{
+    display:inline-block; font-size:11.5px; padding:3px 9px; border-radius:20px;
+    border:1px dashed var(--ink-soft); color:var(--ink-soft); background:transparent;
+    transform:rotate(-1deg); font-family:'IBM Plex Mono', monospace;
+  }
+  .tag.salario{ border-color:var(--gold); color:var(--gold); }
+  .row-actions{ display:flex; gap:6px; justify-content:flex-end; }
+  .icon-btn{
+    background:none; border:none; cursor:pointer; font-size:15px; color:var(--ink-soft);
+    padding:4px 6px; border-radius:5px;
+  }
+  .icon-btn:hover{ background:var(--paper-2); color:var(--ink); }
+  .empty-state{ text-align:center; padding:40px 10px; color:var(--ink-soft); }
+  .empty-state .display{ font-size:18px; color:var(--ink); margin-bottom:6px; }
+
+  /* ---------- CHART ---------- */
+  .bars{ display:flex; align-items:flex-end; gap:6px; height:150px; margin-top:8px; }
+  .bar-group{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .bar-pair{ display:flex; align-items:flex-end; gap:2px; height:110px; }
+  .bar{ width:9px; border-radius:3px 3px 0 0; background:var(--line); transition:height .25s ease; }
+  .bar.in{ background:var(--green); }
+  .bar.out{ background:var(--red); }
+  .bar-month{ font-size:10px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace; }
+
+  .toolbar{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap; }
+  .file-btns{ display:flex; gap:8px; }
+  #importFile{ display:none; }
+
+  footer{ text-align:center; padding:20px; color:var(--ink-soft); font-size:12px; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-mark">R$</div>
+      <div>
+        <h1>Livro Caixa</h1>
+        <p>Controle de entradas &amp; saídas</p>
+      </div>
+    </div>
+    <div class="tape">
+      <div class="tape-label">Saldo do período filtrado</div>
+      <div class="tape-value mono" id="tapeBalance">R$ 0,00</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="grid">
+    <!-- LEFT: FORM -->
+    <div>
+      <div class="card">
+        <h2>Novo lançamento <span class="eyebrow" id="formMode">novo</span></h2>
+        <input type="hidden" id="editId">
+
+        <label for="f-date">Data</label>
+        <input type="date" id="f-date">
+
+        <label>Tipo</label>
+        <div class="type-toggle">
+          <button type="button" data-type="entrada" class="active">↑ Entrada</button>
+          <button type="button" data-type="saida">↓ Saída</button>
+        </div>
+
+        <label for="f-desc">Descrição</label>
+        <input type="text" id="f-desc" placeholder="Ex.: Salário, Mercado, Aluguel...">
+
+        <label for="f-cat">Categoria</label>
+        <input type="text" id="f-cat" list="cat-list" placeholder="Ex.: Salário, Alimentação...">
+        <datalist id="cat-list"></datalist>
+
+        <label for="f-val">Valor (R$)</label>
+        <input type="number" id="f-val" min="0" step="0.01" placeholder="0,00">
+
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btnSave" style="margin-top:0;">Adicionar lançamento</button>
+        </div>
+        <div class="form-actions" id="cancelWrap" style="display:none;">
+          <button class="btn btn-ghost" id="btnCancelEdit">Cancelar edição</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Backup</h2>
+        <p style="font-size:13px; color:var(--ink-soft); margin-top:0;">Seus dados ficam salvos neste navegador. Exporte de tempos em tempos para não perder nada.</p>
+        <div class="file-btns">
+          <button class="btn btn-ghost btn-small" id="btnExport">⬇ Exportar JSON</button>
+          <button class="btn btn-ghost btn-small" id="btnImportTrigger">⬆ Importar JSON</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json">
+      </div>
+    </div>
+
+    <!-- RIGHT: SUMMARY + FILTERS + TABLE -->
+    <div>
+      <div class="summary-row">
+        <div class="stat in">
+          <div class="stat-label">Entradas</div>
+          <div class="stat-value mono" id="statIn">R$ 0,00</div>
+        </div>
+        <div class="stat out">
+          <div class="stat-label">Saídas</div>
+          <div class="stat-value mono" id="statOut">R$ 0,00</div>
+        </div>
+        <div class="stat balance">
+          <div class="stat-label">Saldo</div>
+          <div class="stat-value mono" id="statBalance">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Panorama do ano <span class="eyebrow" id="chartYearLabel"></span></h2>
+        <div class="bars" id="chartBars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Lançamentos</h2>
+        <div class="filters">
+          <div class="f-item">
+            <label>Ano</label>
+            <select id="filterYear"></select>
+          </div>
+          <div class="f-item">
+            <label>Mês</label>
+            <select id="filterMonth"></select>
+          </div>
+          <div class="f-item">
+            <label>Tipo</label>
+            <select id="filterType">
+              <option value="todos">Todos</option>
+              <option value="entrada">Entradas</option>
+              <option value="saida">Saídas</option>
+            </select>
+          </div>
+          <div class="f-item">
+            <label>Categoria</label>
+            <select id="filterCat">
+              <option value="todas">Todas</option>
+            </select>
+          </div>
+          <div class="f-item" style="flex:1.4;">
+            <label>Buscar</label>
+            <input type="search" id="filterSearch" placeholder="Buscar descrição...">
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <span style="font-size:12.5px; color:var(--ink-soft);" id="resultCount"></span>
+          <button class="btn btn-ghost btn-small" id="btnClearFilters">Limpar filtros</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th style="text-align:right;">Valor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <div class="display">Nenhum lançamento aqui ainda</div>
+          <div>Ajuste os filtros ou adicione seu primeiro lançamento ao lado.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Livro Caixa · dados salvos localmente no seu navegador (localStorage)</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const MONTHS_SHORT = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  const STORAGE_KEY = "livro-caixa:lancamentos";
+  const DEFAULT_CATS = ["Salário","Alimentação","Transporte","Moradia","Saúde","Lazer","Educação","Investimentos","Outras entradas","Outros gastos"];
+
+  const fmt = (n) => (n<0?"-":"") + "R$ " + Math.abs(n).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const todayISO = () => new Date().toISOString().slice(0,10);
+
+  let data = load();
+  let currentType = "entrada";
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){ console.error("Erro ao carregar dados", e); }
+    return [];
+  }
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  // ---------- ELEMENTS ----------
+  const el = (id) => document.getElementById(id);
+  const fDate = el('f-date'), fDesc = el('f-desc'), fCat = el('f-cat'), fVal = el('f-val');
+  const editId = el('editId'), formMode = el('formMode');
+  const btnSave = el('btnSave'), cancelWrap = el('cancelWrap'), btnCancelEdit = el('btnCancelEdit');
+  const filterYear = el('filterYear'), filterMonth = el('filterMonth'), filterType = el('filterType'), filterCat = el('filterCat'), filterSearch = el('filterSearch');
+  const tbody = el('tbody'), emptyState = el('emptyState'), resultCount = el('resultCount');
+  const catList = el('cat-list');
+
+  fDate.value = todayISO();
+
+  document.querySelectorAll('.type-toggle button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      currentType = btn.dataset.type;
+      document.querySelectorAll('.type-toggle button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function allCategories(){
+    const set = new Set(DEFAULT_CATS);
+    data.forEach(d=> d.categoria && set.add(d.categoria));
+    return Array.from(set).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  }
+
+  function refreshCategoryOptions(){
+    const cats = allCategories();
+    catList.innerHTML = cats.map(c=>`<option value="${escapeHtml(c)}">`).join('');
+    const prev = filterCat.value;
+    filterCat.innerHTML = '<option value="todas">Todas</option>' + cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if(cats.includes(prev)) filterCat.value = prev;
+  }
+
+  function populateYearMonth(){
+    const years = new Set(data.map(d=> d.data.slice(0,4)));
+    const nowYear = new Date().getFullYear().toString();
+    years.add(nowYear);
+    const sorted = Array.from(years).sort();
+    const prevYear = filterYear.value;
+    filterYear.innerHTML = '<option value="todos">Todos os anos</option>' + sorted.map(y=>`<option value="${y}">${y}</option>`).join('');
+    filterYear.value = sorted.includes(prevYear) ? prevYear : nowYear;
+
+    const prevMonth = filterMonth.value;
+    filterMonth.innerHTML = '<option value="todos">Todos os meses</option>' + MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+    filterMonth.value = prevMonth || "todos";
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  // ---------- CRUD ----------
+  function resetForm(){
+    editId.value = "";
+    formMode.textContent = "novo";
+    btnSave.textContent = "Adicionar lançamento";
+    cancelWrap.style.display = "none";
+    fDate.value = todayISO();
+    fDesc.value = "";
+    fCat.value = "";
+    fVal.value = "";
+    currentType = "entrada";
+    document.querySelectorAll('.type-toggle button').forEach(b=>b.classList.toggle('active', b.dataset.type==="entrada"));
+  }
+
+  btnSave.addEventListener('click', ()=>{
+    const valor = parseFloat(fVal.value);
+    if(!fDate.value){ alert("Escolha uma data."); return; }
+    if(!fDesc.value.trim()){ alert("Escreva uma descrição."); return; }
+    if(isNaN(valor) || valor <= 0){ alert("Informe um valor válido maior que zero."); return; }
+    const categoria = fCat.value.trim() || (currentType === "entrada" ? "Outras entradas" : "Outros gastos");
+
+    if(editId.value){
+      const item = data.find(d=>d.id === editId.value);
+      if(item){
+        item.data = fDate.value; item.descricao = fDesc.value.trim();
+        item.categoria = categoria; item.valor = valor; item.tipo = currentType;
+      }
+    } else {
+      data.push({ id: uid(), data: fDate.value, descricao: fDesc.value.trim(), categoria, valor, tipo: currentType });
+    }
+    save();
+    resetForm();
+    refreshCategoryOptions();
+    populateYearMonth();
+    render();
+  });
+
+  btnCancelEdit.addEventListener('click', resetForm);
+
+  function editItem(id){
+    const item = data.find(d=>d.id===id);
+    if(!item) return;
+    editId.value = id;
+    formMode.textContent = "editando";
+    btnSave.textContent = "Salvar alterações";
+    cancelWrap.style.display = "flex";
+    fDate.value = item.data;
+    fDesc.value = item.descricao;
+    fCat.value = item.categoria;
+    fVal.value = item.valor;
+    currentType = item.tipo;
+    document.querySelectorAll('.type-toggle button').forEach(b=>b.classList.toggle('active', b.dataset.type===item.tipo));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function deleteItem(id){
+    if(!confirm("Excluir este lançamento?")) return;
+    data = data.filter(d=>d.id!==id);
+    save();
+    refreshCategoryOptions();
+    populateYearMonth();
+    render();
+  }
+
+  // ---------- FILTERS ----------
+  [filterYear, filterMonth, filterType, filterCat].forEach(elm=> elm.addEventListener('change', render));
+  filterSearch.addEventListener('input', render);
+  el('btnClearFilters').addEventListener('click', ()=>{
+    filterYear.value = new Date().getFullYear().toString();
+    filterMonth.value = "todos";
+    filterType.value = "todos";
+    filterCat.value = "todas";
+    filterSearch.value = "";
+    render();
+  });
+
+  function getFiltered(){
+    const y = filterYear.value, m = filterMonth.value, t = filterType.value, c = filterCat.value;
+    const q = filterSearch.value.trim().toLowerCase();
+    return data.filter(d=>{
+      if(y !== "todos" && d.data.slice(0,4) !== y) return false;
+      if(m !== "todos" && parseInt(d.data.slice(5,7),10)-1 !== parseInt(m,10)) return false;
+      if(t !== "todos" && d.tipo !== t) return false;
+      if(c !== "todas" && d.categoria !== c) return false;
+      if(q && !d.descricao.toLowerCase().includes(q) && !d.categoria.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a,b)=> b.data.localeCompare(a.data));
+  }
+
+  // ---------- RENDER ----------
+  function render(){
+    const filtered = getFiltered();
+    let totalIn = 0, totalOut = 0;
+    filtered.forEach(d=> d.tipo==="entrada" ? totalIn += d.valor : totalOut += d.valor);
+    const balance = totalIn - totalOut;
+
+    el('statIn').textContent = fmt(totalIn);
+    el('statOut').textContent = fmt(totalOut);
+    el('statBalance').textContent = fmt(balance);
+
+    const tapeEl = el('tapeBalance');
+    tapeEl.textContent = fmt(balance);
+    tapeEl.classList.toggle('pos', balance >= 0);
+    tapeEl.classList.toggle('neg', balance < 0);
+
+    resultCount.textContent = filtered.length + (filtered.length===1 ? " lançamento" : " lançamentos");
+
+    if(filtered.length === 0){
+      tbody.innerHTML = "";
+      emptyState.style.display = "block";
+    } else {
+      emptyState.style.display = "none";
+      tbody.innerHTML = filtered.map(d=>{
+        const dateObj = new Date(d.data + "T00:00:00");
+        const dateStr = dateObj.toLocaleDateString('pt-BR');
+        const isSalario = /sal[aá]rio/i.test(d.categoria);
+        return `<tr>
+          <td class="date">${dateStr}</td>
+          <td>${escapeHtml(d.descricao)}</td>
+          <td><span class="tag${isSalario ? ' salario' : ''}">${escapeHtml(d.categoria)}</span></td>
+          <td class="val ${d.tipo==='entrada'?'in':'out'}">${d.tipo==='entrada'?'+':'-'} ${fmt(d.valor)}</td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" title="Editar" onclick="LivroCaixa.edit('${d.id}')">✎</button>
+              <button class="icon-btn" title="Excluir" onclick="LivroCaixa.remove('${d.id}')">🗑</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    renderChart();
+  }
+
+  function renderChart(){
+    const y = filterYear.value === "todos" ? new Date().getFullYear().toString() : filterYear.value;
+    el('chartYearLabel').textContent = y;
+    const monthly = MONTHS.map(()=>({in:0,out:0}));
+    data.filter(d=> d.data.slice(0,4) === y).forEach(d=>{
+      const mi = parseInt(d.data.slice(5,7),10)-1;
+      if(d.tipo==="entrada") monthly[mi].in += d.valor; else monthly[mi].out += d.valor;
+    });
+    const max = Math.max(1, ...monthly.map(m=>Math.max(m.in,m.out)));
+    const bars = el('chartBars');
+    bars.innerHTML = monthly.map((m,i)=>{
+      const hIn = Math.round((m.in/max)*100);
+      const hOut = Math.round((m.out/max)*100);
+      return `<div class="bar-group" title="${MONTHS[i]}: entradas ${fmt(m.in)} / saídas ${fmt(m.out)}">
+        <div class="bar-pair">
+          <div class="bar in" style="height:${hIn}%"></div>
+          <div class="bar out" style="height:${hOut}%"></div>
+        </div>
+        <div class="bar-month">${MONTHS_SHORT[i]}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- IMPORT / EXPORT ----------
+  el('btnExport').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `livro-caixa-backup-${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  el('btnImportTrigger').addEventListener('click', ()=> el('importFile').click());
+  el('importFile').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      try{
+        const imported = JSON.parse(ev.target.result);
+        if(!Array.isArray(imported)) throw new Error("formato inválido");
+        const valid = imported.filter(d=> d && d.data && d.descricao && typeof d.valor === 'number' && (d.tipo==='entrada'||d.tipo==='saida'));
+        if(!confirm(`Importar ${valid.length} lançamento(s)? Isso será somado aos dados atuais.`)) return;
+        valid.forEach(d=> d.id = d.id || uid());
+        data = data.concat(valid);
+        save();
+        refreshCategoryOptions();
+        populateYearMonth();
+        render();
+      }catch(err){
+        alert("Não foi possível importar este arquivo. Verifique se é um backup válido do Livro Caixa.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  window.LivroCaixa = { edit: editItem, remove: deleteItem };
+
+  // ---------- INIT ----------
+  refreshCategoryOptions();
+  populateYearMonth();
+  filterYear.value = new Date().getFullYear().toString();
+  render();
+})();
+</script>
+</body>
+</html>
